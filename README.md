@@ -29,8 +29,9 @@ brightness work without it.
 Screen Recording is optional: the app switcher uses it to show a still image of each window while it
 is open. No image is stored. Without it, the switcher shows large icons.
 
-The switcher puts the current app in the middle, the previous one on its right, and the rest outwards by
-use. The counts live in `usage.json`, next to the configuration, and never leave the Mac.
+Each app has a lasting place in the switcher, with the most used ones near the middle. Places only change
+after four hours without switching apps, and only for apps used clearly more than before. The counts live
+in `usage.json`, next to the configuration, and never leave the Mac.
 
 Gestures can change per app: a profile stores only what differs from the general configuration, and the
 app in front when a gesture starts decides which one is used.
