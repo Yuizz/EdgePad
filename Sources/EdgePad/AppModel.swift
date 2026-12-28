@@ -49,7 +49,7 @@ final class AppModel: ObservableObject {
         active = config
         recorder = UsageRecorder(url: store.url.deletingLastPathComponent().appending(path: "usage.json"))
         dispatcher = ActionDispatcher(config: config, levels: Levels(), performer: performer)
-        performer.switcher.usage = { [recorder] in recorder.usage }
+        performer.switcher.usage = { [recorder] in recorder.settled() }
         dispatcher.onFeedback = { [weak self] in self?.show($0) }
     }
 

@@ -28,7 +28,7 @@ final class AppSwitcher {
         guard !open.isEmpty else { return nil }
         let front = NSWorkspace.shared.frontmostApplication
         let frontIndex = open.firstIndex { $0 == front } ?? 0
-        let order = usage().arrangement(of: open.map(\.bundleIdentifier), front: frontIndex)
+        let order = usage().arrangement(of: open.map(\.bundleIdentifier))
         apps = order.map { open[$0] }
         let index = order.firstIndex(of: frontIndex)!
         state.items = apps.map(SwitcherState.Item.init)
