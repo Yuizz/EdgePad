@@ -10,15 +10,8 @@ final class AppSwitcher {
     private var apps: [NSRunningApplication] = []
     private let previews = WindowPreviews()
     private var hide: DispatchWorkItem?
-    private lazy var panel: NSPanel = {
-        let panel = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
-        panel.level = .popUpMenu
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
-        panel.hasShadow = false
-        panel.ignoresMouseEvents = true
-        panel.hidesOnDeactivate = false
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
+    private lazy var panel: OverlayPanel = {
+        let panel = OverlayPanel(size: .zero, level: .popUpMenu)
         panel.contentView = NSHostingView(rootView: SwitcherView(state: state))
         return panel
     }()
@@ -48,7 +41,7 @@ final class AppSwitcher {
         if let frame = screen?.frame {
             panel.setFrame(NSRect(x: frame.minX, y: frame.midY - SwitcherView.height / 2, width: frame.width, height: SwitcherView.height), display: true)
         }
-        panel.orderFrontRegardless()
+        panel.appear()
         state.visible = true
         return PickerStart(count: apps.count, index: index)
     }
