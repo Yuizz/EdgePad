@@ -19,6 +19,15 @@ func checkHardware() {
     print("accessibility: \(AXIsProcessTrusted())")
 }
 
+/// `--check-update [version]`: asks GitHub as if this were that version, without announcing anything.
+func checkUpdate(as version: String?) {
+    let updates = version.map { UpdateChecker(current: Version($0)) } ?? UpdateChecker()
+    updates.isEnabled = { false }
+    var finished = false
+    updates.check { print($0); finished = true }
+    while !finished { RunLoop.main.run(until: .now + 0.05) }
+}
+
 /// `--snapshot <dir>`: renders the interface to PNG files, without touching the user's configuration.
 func snapshot(to directory: URL) {
     let model = AppModel(store: ConfigStore(url: directory.appending(path: "config.json")))
@@ -38,10 +47,12 @@ func snapshot(to directory: URL) {
     profiles.config.set(SlideAction.none, on: .left, app: "com.apple.Safari")
     profiles.editedApp = "com.apple.Safari"
     profiles.selectedZone = .top
+    let outdated = AppModel(store: ConfigStore(url: directory.appending(path: "outdated.json")), updates: .sample("0.10.12"))
     let hud = VStack(spacing: 0) {
         ForEach([
             HUDContent.level(.volume, 0.6), .level(.displayBrightness, 0.3), .level(.keyboardBrightness, 1), .level(.volume, 0),
             .keepAwake(from: nil, chosen: 3),
+            HUDContent(symbol: "arrow.down.circle.fill", text: "EdgePad 0.10.12 disponible"),
             HUDContent(symbol: SlideAction.seek.stepSymbol(1), text: SlideAction.seek.stepTitle(1)),
         ], id: \.symbol) { HUDCard(content: $0).padding(8) }
     }
@@ -51,6 +62,7 @@ func snapshot(to directory: URL) {
         ("switcher-window", AnyView(SwitcherView(state: .sample(preview: NSImage(contentsOf: directory.appending(path: "settings-zones-light.png"))))
             .frame(width: 1400, height: SwitcherView.height))),
         ("panel", AnyView(QuickPanel(model: model) {})),
+        ("panel-update", AnyView(QuickPanel(model: outdated) {})),
         ("panel-app", AnyView(QuickPanel(model: profiles) {})),
         ("settings-app", AnyView(SettingsView(model: profiles, page: .zones))),
         ("menu-bar", AnyView(Image(nsImage: StatusItem.ridges).renderingMode(.template).padding(8))),
