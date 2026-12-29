@@ -31,16 +31,8 @@ struct HUDContent: Equatable {
 final class HUD {
     private let state = HUDState()
     private var hide: DispatchWorkItem?
-    private lazy var panel: NSPanel = {
-        let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 400, height: 130), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
-        panel.level = .statusBar
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
-        // The card draws its own shadow; the window's would lag behind the animation.
-        panel.hasShadow = false
-        panel.ignoresMouseEvents = true
-        panel.hidesOnDeactivate = false
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
+    private lazy var panel: OverlayPanel = {
+        let panel = OverlayPanel(size: NSSize(width: 400, height: 130), level: .statusBar)
         panel.contentView = NSHostingView(rootView: HUDView(state: state))
         return panel
     }()
@@ -55,7 +47,7 @@ final class HUD {
             // Centered on the whole screen, under the notch: a Dock on the side shifts `visibleFrame`.
             panel.setFrameOrigin(NSPoint(x: screen.frame.midX - panel.frame.width / 2, y: screen.visibleFrame.maxY - panel.frame.height))
         }
-        if !state.visible { panel.orderFrontRegardless() }
+        if !state.visible { panel.appear() }
         let hitLimit = (content.level == 0 || content.level == 1) && state.content.level != content.level
         if hitLimit { state.bumps += 1 }
         if content.level == nil, content.options == nil || !state.visible { state.pulses += 1 }
