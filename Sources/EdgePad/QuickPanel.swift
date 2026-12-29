@@ -17,6 +17,7 @@ struct QuickPanel: View {
                 Toggle("Activado", isOn: $model.config.enabled).toggleStyle(.switch).labelsHidden()
             }
             if !model.trusted { PermissionCard(model: model) }
+            if model.config.checksForUpdates { UpdateCard(updates: model.updates) }
             ProfileChips(model: model)
             TrackpadMap(model: model, scale: 2.78)
             GestureRows(model: model)
@@ -60,6 +61,28 @@ struct PreviewPermissionCard: View {
         }
         .padding(12)
         .modifier(CardStyle())
+    }
+}
+
+/// Shows only when there is a newer release.
+struct UpdateCard: View {
+    @ObservedObject var updates: UpdateChecker
+
+    var body: some View {
+        if let version = updates.available {
+            HStack(spacing: 10) {
+                Image(systemName: "arrow.down.circle.fill").font(.title3).foregroundStyle(Color.accentColor)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("EdgePad \(version.description) disponible").font(.callout.weight(.medium))
+                    Text("Descárgalo y reemplaza la app en Aplicaciones.")
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 4)
+                Button("Ver") { updates.openPage() }
+            }
+            .padding(12)
+            .modifier(CardStyle())
+        }
     }
 }
 

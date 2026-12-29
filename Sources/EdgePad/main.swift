@@ -47,6 +47,8 @@ let app = NSApplication.shared
 let arguments = CommandLine.arguments
 if arguments.contains("--check-hardware") {
     checkHardware()
+} else if let index = arguments.firstIndex(of: "--check-update") {
+    checkUpdate(as: arguments.count > index + 1 ? arguments[index + 1] : nil)
 } else if arguments.contains("--check-guide") {
     checkPermissionGuide()
 } else if arguments.contains("--bench") {

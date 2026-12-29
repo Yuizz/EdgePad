@@ -118,6 +118,9 @@ struct SettingsView: View {
                 ToggleRow(title: "Vibración", detail: "El trackpad responde al dedo en cada paso y al llegar al límite.", isOn: $model.config.haptics)
                 Divider().padding(.leading, 14)
                 ToggleRow(title: "Mostrar indicador", detail: "Aparece bajo la barra de menús al usar un borde.", isOn: $model.config.showHUD)
+                Divider().padding(.leading, 14)
+                ToggleRow(title: "Avisar de versiones nuevas", detail: "Consulta GitHub una vez al día. No descarga ni instala nada.",
+                          isOn: Binding(get: { model.config.checksForUpdates }, set: { model.config.checksForUpdates = $0; model.updates.checkIfDue() }))
             }
             .modifier(CardStyle())
             if !model.previewsAllowed { PreviewPermissionCard(model: model) }

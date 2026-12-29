@@ -20,6 +20,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var trackpadFound = true
     @Published private(set) var shortcuts: [String] = []
     let fingers = Fingers()
+    let updates: UpdateChecker
     var keepAwake: KeepAwake { performer.keepAwake }
     @Published var selectedZone: Zone = .right
     /// Windows currently drawing the fingers.
@@ -42,8 +43,9 @@ final class AppModel: ObservableObject {
     private var lastSize = 0.0
     private var fingerDown = false
 
-    init(store: ConfigStore) {
+    init(store: ConfigStore, updates: UpdateChecker = UpdateChecker()) {
         self.store = store
+        self.updates = updates
         let config = store.load()
         self.config = config
         active = config
@@ -67,6 +69,9 @@ final class AppModel: ObservableObject {
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
             self?.touchpad.restart()
         }
+        updates.isEnabled = { [weak self] in self?.config.checksForUpdates ?? false }
+        updates.onNew = { [weak self] in self?.present(HUDContent(symbol: "arrow.down.circle.fill", text: "EdgePad \($0) disponible")) }
+        updates.start()
         if !pointer.start() {
             Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] timer in
                 guard let self else { return timer.invalidate() }

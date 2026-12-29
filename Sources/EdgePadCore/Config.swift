@@ -24,6 +24,7 @@ public struct Config: Codable, Equatable, Sendable {
     public var palmRejection = PalmRejection.normal
     public var haptics = true
     public var showHUD = true
+    public var checksForUpdates = true
     public var slides: [Zone: SlideAction] = [
         .left: .displayBrightness, .right: .volume, .top: .keyboardBrightness, .bottom: .switchApp,
     ]
@@ -72,6 +73,7 @@ public struct Config: Codable, Equatable, Sendable {
         try read(.palmRejection, &palmRejection)
         try read(.haptics, &haptics)
         try read(.showHUD, &showHUD)
+        try read(.checksForUpdates, &checksForUpdates)
         try read(.slides, &slides)
         try read(.taps, &taps)
         try read(.profiles, &profiles)

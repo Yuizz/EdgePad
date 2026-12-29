@@ -33,6 +33,9 @@ Each app has a lasting place in the switcher, with the most used ones near the m
 after four hours without switching apps, and only for apps used clearly more than before. The counts live
 in `usage.json`, next to the configuration, and never leave the Mac.
 
+Once a day the app asks GitHub for the latest release and, if it is newer, shows a notice in the menu bar.
+Nothing is downloaded or installed, and nothing about the user is sent. It can be turned off in the settings.
+
 Gestures can change per app: a profile stores only what differs from the general configuration, and the
 app in front when a gesture starts decides which one is used.
 
@@ -47,6 +50,7 @@ can break it. Diagnose with:
 
 ```sh
 build/EdgePad.app/Contents/MacOS/EdgePad --check-hardware
+build/EdgePad.app/Contents/MacOS/EdgePad --check-update 0.1.0   # as if this were 0.1.0
 build/EdgePad.app/Contents/MacOS/EdgePad --listen 10
 build/EdgePad.app/Contents/MacOS/EdgePad --bench   # draws on screen for a few seconds and prints timings
 ```

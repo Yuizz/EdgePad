@@ -22,7 +22,9 @@ final class StatusItem: NSObject, NSPopoverDelegate {
         popover.delegate = self
         item.button?.imagePosition = .imageLeading
         // Fires before the change is stored, so read it on the next turn of the run loop.
-        updates = model.keepAwake.objectWillChange.receive(on: DispatchQueue.main).sink { [weak self] in self?.updateIcon() }
+        updates = model.keepAwake.objectWillChange.map { _ in }
+            .merge(with: model.updates.$available.map { _ in }, model.$config.map(\.checksForUpdates).removeDuplicates().map { _ in })
+            .receive(on: DispatchQueue.main).sink { [weak self] in self?.updateIcon() }
         updateIcon()
         item.button?.target = self
         item.button?.action = #selector(clicked)
@@ -47,11 +49,15 @@ final class StatusItem: NSObject, NSPopoverDelegate {
         return true
     }
 
-    /// A cup, and the time left if there is a limit, next to the icon while the Mac is kept awake.
+    private var newVersion: String? { model.config.checksForUpdates ? model.updates.available?.description : nil }
+
+    /// Next to the icon: a cup, and the time left if there is a limit, while the Mac is kept awake, and an
+    /// arrow while there is a newer release.
     private func updateIcon() {
         let awake = model.keepAwake
         let cup = awake.isActive ? NSImage(systemSymbolName: "cup.and.saucer.fill", accessibilityDescription: nil) : nil
-        let images = [Self.ridges] + (cup.map { [$0] } ?? [])
+        let arrow = newVersion == nil ? nil : NSImage(systemSymbolName: "arrow.down.circle", accessibilityDescription: nil)
+        let images = [Self.ridges] + [arrow, cup].compactMap { $0 }
         let gap = 5.0
         let size = NSSize(width: images.map(\.size.width).reduce(gap * Double(images.count - 1), +), height: images.map(\.size.height).max() ?? 0)
         let icon = NSImage(size: size, flipped: false) { _ in
@@ -65,7 +71,8 @@ final class StatusItem: NSObject, NSPopoverDelegate {
         icon.isTemplate = true
         item.button?.image = icon
         item.button?.title = awake.remaining.map { " " + $0 } ?? ""
-        let state = awake.isActive ? "EdgePad, Mac activa: \(awake.summary)" : "EdgePad"
+        let state = (awake.isActive ? "EdgePad, Mac activa: \(awake.summary)" : "EdgePad")
+            + (newVersion.map { ", versión \($0) disponible" } ?? "")
         item.button?.toolTip = state
         item.button?.setAccessibilityLabel(state)
     }
@@ -77,6 +84,9 @@ final class StatusItem: NSObject, NSPopoverDelegate {
         guard let button = item.button else { return }
         if NSApp.currentEvent?.type == .rightMouseUp {
             let menu = NSMenu()
+            if let newVersion {
+                menu.addItem(withTitle: "Ver EdgePad \(newVersion)…", action: #selector(openUpdate), keyEquivalent: "").target = self
+            }
             if model.keepAwake.isActive {
                 menu.addItem(withTitle: "Permitir el reposo", action: #selector(allowSleep), keyEquivalent: "").target = self
             }
@@ -90,6 +100,8 @@ final class StatusItem: NSObject, NSPopoverDelegate {
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         }
     }
+
+    @objc private func openUpdate() { model.updates.openPage() }
 
     @objc private func allowSleep() { model.keepAwake.stop() }
 
